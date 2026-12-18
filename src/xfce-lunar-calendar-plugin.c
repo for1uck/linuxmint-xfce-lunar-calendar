@@ -261,25 +261,6 @@ static int collect_festivals(int y, int m, int d, const lunar_t *lunar,
 
 /* ---------- 文案拼装 ---------- */
 
-/* 面板附加内容：节日 > 节气 > 农历日 */
-static void build_panel_text(int y, int m, int d, char *out, size_t size)
-{
-    lunar_t lunar;
-    const char *fests[8];
-    int nfests = collect_festivals(y, m, d,
-                                   solar_to_lunar(y, m, d, &lunar) ? &lunar : NULL,
-                                   fests, 8);
-    const char *term = term_name(y, m, d);
-
-    out[0] = '\0';
-    if (nfests > 0)
-        snprintf(out, size, " %s", fests[0]);
-    else if (term)
-        snprintf(out, size, " %s", term);
-    else if (solar_to_lunar(y, m, d, &lunar))
-        snprintf(out, size, " %s%s", lunar.month_cn, lunar.day_cn);
-}
-
 /* 悬浮提示：冬月初十 星期五 18 十二月 2026 */
 static char *build_tooltip(int y, int m, int d)
 {
@@ -301,7 +282,7 @@ static void update_panel(lunar_plugin_t *p)
 {
     time_t now = time(NULL);
     struct tm tm;
-    char time_text[16], date_text[32], extra[64], full[128];
+    char time_text[16], date_text[32];
 
     localtime_r(&now, &tm);
     strftime(time_text, sizeof(time_text), "%H:%M", &tm);
@@ -309,13 +290,10 @@ static void update_panel(lunar_plugin_t *p)
         char *tip;
 
         g_strlcpy(p->last_minute, time_text, sizeof(p->last_minute));
-        strftime(date_text, sizeof(date_text), "%m-%d", &tm);
-        build_panel_text(tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
-                         extra, sizeof(extra));
-        g_snprintf(full, sizeof(full), "%s%s", date_text, extra);
+        strftime(date_text, sizeof(date_text), "%Y-%m-%d", &tm);
 
         gtk_label_set_text(GTK_LABEL(p->time_label), time_text);
-        gtk_label_set_text(GTK_LABEL(p->date_label), full);
+        gtk_label_set_text(GTK_LABEL(p->date_label), date_text);
 
         tip = build_tooltip(tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday);
         gtk_widget_set_tooltip_markup(p->ebox, tip);
