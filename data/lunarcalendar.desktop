@@ -1,0 +1,13 @@
+[Xfce Panel]
+Type=X-XFCE-PanelPlugin
+Encoding=UTF-8
+Name=Clock (Lunar)
+Name[zh_CN]=时钟（农历）
+Name[zh_TW]=時鐘（農曆）
+Comment=Show time and Chinese lunar calendar; click for a lunar month view.
+Comment[zh_CN]=显示时间与农历，点击查看农历月历
+Comment[zh_TW]=顯示時間與農曆，點擊查看農曆月曆
+Icon=xfcalendar
+X-XFCE-Module=lunarcalendar
+X-XFCE-Internal=true
+X-XFCE-API=2.0
