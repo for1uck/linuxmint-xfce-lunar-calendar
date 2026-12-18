@@ -8,7 +8,7 @@
 
 面板：
 
-![面板](screenshots/panel.png)
+![面板](screenshots/panel-clock.png)
 
 点击弹出的农历月历：
 
