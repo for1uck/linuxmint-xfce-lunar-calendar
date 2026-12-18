@@ -559,6 +559,8 @@ static void hide_popup(lunar_plugin_t *p)
     if (!gtk_widget_get_visible(p->popup_window))
         return;
     gtk_widget_hide(p->popup_window);
+    if (GTK_IS_TOGGLE_BUTTON(p->ebox))
+        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(p->ebox), FALSE);
 }
 
 static void place_popup(lunar_plugin_t *p, gboolean use_real)
@@ -669,6 +671,8 @@ static gboolean on_panel_click(GtkWidget *w, GdkEventButton *event, gpointer dat
     gtk_widget_show_all(p->popup_window);
     place_popup(p, TRUE);   /* 显示后按实际尺寸再校正一次，避免超出屏幕 */
     gtk_window_present_with_time(GTK_WINDOW(p->popup_window), event->time);
+    if (GTK_IS_TOGGLE_BUTTON(p->ebox))
+        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(p->ebox), TRUE);
 
     (void)seat;
     return TRUE;
@@ -725,13 +729,14 @@ static void lunar_construct(XfcePanelPlugin *plugin)
     load_css();
 
     /* 面板两行文字，字体与本机原时钟一致 */
-    p->ebox = gtk_event_box_new();
-    gtk_event_box_set_visible_window(GTK_EVENT_BOX(p->ebox), FALSE);
-    gtk_widget_add_events(p->ebox, GDK_BUTTON_PRESS_MASK);
+    /* 与系统时钟（clock 插件）结构一致：toggle button + 等高两行 */
+    p->ebox = xfce_panel_create_toggle_button();
+    gtk_button_set_relief(GTK_BUTTON(p->ebox), GTK_RELIEF_NONE);
     g_signal_connect(p->ebox, "button-press-event", G_CALLBACK(on_panel_click), p);
-    xfce_panel_plugin_add_action_widget(plugin, p->ebox);
 
     box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(box), TRUE);
+    gtk_widget_set_valign(box, GTK_ALIGN_CENTER);
     gtk_container_add(GTK_CONTAINER(p->ebox), box);
 
     p->time_label = make_label("", GTK_ALIGN_CENTER);
@@ -817,8 +822,6 @@ static void lunar_construct(XfcePanelPlugin *plugin)
 
     g_signal_connect(plugin, "free-data", G_CALLBACK(lunar_free), p);
     g_signal_connect(plugin, "size-changed", G_CALLBACK(on_size_changed), p);
-
-    xfce_panel_plugin_set_small(plugin, TRUE);
 
     update_panel(p);
     gtk_widget_show_all(p->ebox);

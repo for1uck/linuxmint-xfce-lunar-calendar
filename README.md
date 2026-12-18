@@ -64,6 +64,7 @@ sudo make uninstall
 
 ## 已知实现细节
 
+- 面板项结构与系统自带 clock 插件一致（`xfce_panel_create_toggle_button` + 垂直等高两行 vbox），保证两行文字的位置与行距相同
 - 弹窗使用 `GtkWindow` + 手动定位（面板插件里 `GtkPopover` 不渲染）
 - 导航按钮与日期格使用 `GtkEventBox`（该弹窗中 `GtkButton` 收不到点击）
 - 弹窗显示后按实际尺寸再校正一次位置，避免超出屏幕边缘
